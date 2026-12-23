@@ -1,0 +1,486 @@
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M22 10 12 5 2 10l10 5 10-5Z" />
+            <path d="M6 12.5V17c0 1.66 2.69 3 6 3s6-1.34 6-3v-4.5" />
+            <path d="M22 10v6" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Student</strong>
+          <span>Management System</span>
+        </span>
+      </div>
+
+      <div class="topbar-badge">
+        <span class="status-dot" aria-hidden="true"></span>
+        Admin workspace
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span aria-hidden="true"></span> Student directory</p>
+        <h1 id="page-title">Student Management System</h1>
+        <p class="hero-text">
+          Add, update, and organize student records in one clean, simple workspace.
+        </p>
+      </div>
+
+      <div class="stats" aria-label="Directory summary">
+        <div class="stat-card">
+          <span class="stat-icon stat-icon-blue" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          </span>
+          <span class="stat-copy">
+            <strong>{{ students.length }}</strong>
+            <span>Total students</span>
+          </span>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-icon stat-icon-coral" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
+            </svg>
+          </span>
+          <span class="stat-copy">
+            <strong>{{ courseCount }}</strong>
+            <span>Courses</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel form-panel" id="student-form" aria-labelledby="form-title">
+        <div class="panel-heading">
+          <span class="mode-chip" [class.mode-edit]="isEditing">
+            <span class="mode-dot" aria-hidden="true"></span>
+            {{ isEditing ? 'Editing record' : 'New entry' }}
+          </span>
+          <h2 id="form-title">{{ isEditing ? 'Update student details' : 'Add a new student' }}</h2>
+          <p>
+            {{
+              isEditing
+                ? 'Change the details below, then save to update the student card.'
+                : 'Fill in the details below to add a student to the directory.'
+            }}
+          </p>
+        </div>
+
+        <form #studentForm="ngForm" (ngSubmit)="saveStudent(studentForm)" novalidate>
+          <div class="field">
+            <label for="student-name">Student name</label>
+            <div
+              class="input-wrap"
+              [class.is-invalid]="nameCtrl.invalid && (nameCtrl.touched || submitted)"
+            >
+              <span class="input-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </span>
+              <input
+                id="student-name"
+                name="name"
+                type="text"
+               placeholder="e.g. Bilal Ahmed"
+                autocomplete="name"
+                maxlength="60"
+                required
+                minlength="2"
+                pattern="(?=(?:.*\S){2}).*"
+                [(ngModel)]="form.name"
+                #nameCtrl="ngModel"
+              />
+            </div>
+            @if (nameCtrl.invalid && (nameCtrl.touched || submitted)) {
+              <p class="field-error">
+                @if (nameCtrl.errors?.['required']) {
+                  Student name is required.
+                } @else {
+                  Enter at least 2 characters.
+                }
+              </p>
+            }
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="student-id">Student ID</label>
+              <div
+                class="input-wrap"
+                [class.is-invalid]="
+                  (idCtrl.invalid && (idCtrl.touched || submitted)) || (duplicateId && submitted)
+                "
+              >
+                <span class="input-icon" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" />
+                  </svg>
+                </span>
+                <input
+                  id="student-id"
+                  name="studentId"
+                  type="text"
+                  placeholder="e.g. STU-1005"
+                  autocomplete="off"
+                  maxlength="20"
+                  required
+                  pattern="(?=.*[A-Za-z0-9])[A-Za-z0-9-]+"
+                  [(ngModel)]="form.studentId"
+                  (ngModelChange)="duplicateId = false"
+                  #idCtrl="ngModel"
+                />
+              </div>
+              @if (
+                (idCtrl.invalid && (idCtrl.touched || submitted)) || (duplicateId && submitted)
+              ) {
+                <p class="field-error">
+                  @if (duplicateId && submitted) {
+                    This student ID is already in use.
+                  } @else if (idCtrl.errors?.['required']) {
+                    Student ID is required.
+                  } @else if (idCtrl.errors?.['pattern']) {
+                    Use letters, numbers, and hyphens only.
+                  }
+                </p>
+              }
+            </div>
+
+            <div class="field">
+              <label for="student-contact">Contact number</label>
+              <div
+                class="input-wrap"
+                [class.is-invalid]="contactCtrl.invalid && (contactCtrl.touched || submitted)"
+              >
+                <span class="input-icon" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"
+                    />
+                  </svg>
+                </span>
+                <input
+                  id="student-contact"
+                  name="contact"
+                  type="tel"
+                  placeholder="+92 300 1234567"
+                  autocomplete="tel"
+                  maxlength="18"
+                  required
+                  pattern="(?=.*[0-9])[0-9+() -]{7,18}"
+                  [(ngModel)]="form.contact"
+                  #contactCtrl="ngModel"
+                />
+              </div>
+              @if (contactCtrl.invalid && (contactCtrl.touched || submitted)) {
+                <p class="field-error">
+                  @if (contactCtrl.errors?.['required']) {
+                    Contact number is required.
+                  } @else {
+                    Enter a valid contact number (7–18 digits).
+                  }
+                </p>
+              }
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="student-email">Email address</label>
+            <div
+              class="input-wrap"
+              [class.is-invalid]="emailCtrl.invalid && (emailCtrl.touched || submitted)"
+            >
+              <span class="input-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m3 7 9 6 9-6" />
+                </svg>
+              </span>
+              <input
+                id="student-email"
+                name="email"
+                type="email"
+                placeholder="name@example.com"
+                autocomplete="email"
+                maxlength="80"
+                required
+                email
+                [(ngModel)]="form.email"
+                #emailCtrl="ngModel"
+              />
+            </div>
+            @if (emailCtrl.invalid && (emailCtrl.touched || submitted)) {
+              <p class="field-error">
+                @if (emailCtrl.errors?.['required']) {
+                  Email address is required.
+                } @else if (emailCtrl.errors?.['email']) {
+                  Enter a valid email address.
+                }
+              </p>
+            }
+          </div>
+
+          <div class="field">
+            <label for="student-course">Course name</label>
+            <div
+              class="input-wrap"
+              [class.is-invalid]="courseCtrl.invalid && (courseCtrl.touched || submitted)"
+            >
+              <span class="input-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
+                </svg>
+              </span>
+              <input
+                id="student-course"
+                name="course"
+                type="text"
+               placeholder="e.g. BS Computer Science"
+                autocomplete="off"
+                maxlength="60"
+                required
+                minlength="2"
+                pattern="(?=(?:.*\S){2}).*"
+                [(ngModel)]="form.course"
+                #courseCtrl="ngModel"
+              />
+            </div>
+            @if (courseCtrl.invalid && (courseCtrl.touched || submitted)) {
+              <p class="field-error">
+                @if (courseCtrl.errors?.['required']) {
+                  Course name is required.
+                } @else {
+                  Enter at least 2 characters.
+                }
+              </p>
+            }
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+              @if (isEditing) {
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m5 12 4.5 4.5L19 7" />
+                </svg>
+                <span>Update student</span>
+              } @else {
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                <span>Add student</span>
+              }
+            </button>
+
+            @if (isEditing) {
+              <button type="button" class="btn btn-secondary" (click)="cancelEdit(studentForm)">
+                Cancel
+              </button>
+            }
+          </div>
+        </form>
+      </section>
+
+      <section class="directory" aria-labelledby="directory-title">
+        <div class="directory-head">
+          <div class="directory-title">
+            <h2 id="directory-title">Student directory</h2>
+            <p>{{ directorySummary }}</p>
+          </div>
+
+          <label class="search-box" for="student-search">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.2-3.2" />
+            </svg>
+            <input
+              id="student-search"
+              type="search"
+              placeholder="Search students..."
+              aria-label="Search students"
+              autocomplete="off"
+              [(ngModel)]="searchTerm"
+              [ngModelOptions]="{ standalone: true }"
+            />
+          </label>
+        </div>
+
+        @if (filteredStudents.length > 0) {
+          <div class="student-grid">
+            @for (student of filteredStudents; track student.uid) {
+              <app-student-card
+                [student]="student"
+                (edit)="editStudent($event, studentForm)"
+                (remove)="removeStudent($event, studentForm)"
+              ></app-student-card>
+            }
+          </div>
+        } @else if (students.length === 0) {
+          <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M22 10 12 5 2 10l10 5 10-5Z" />
+                <path d="M6 12.5V17c0 1.66 2.69 3 6 3s6-1.34 6-3v-4.5" />
+              </svg>
+            </span>
+            <h3>No students yet</h3>
+            <p>Your directory is empty. Add your first student using the form.</p>
+            <button type="button" class="btn btn-primary" (click)="focusForm()">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>Add your first student</span>
+            </button>
+          </div>
+        } @else {
+          <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.2-3.2" />
+              </svg>
+            </span>
+            <h3>No matching students</h3>
+            <p>No records match “{{ searchTerm }}”. Try another name, ID, email, or course.</p>
+            <button type="button" class="btn btn-secondary" (click)="clearSearch()">
+              Clear search
+            </button>
+          </div>
+        }
+      </section>
+    </div>
+  </main>
+
+  @if (toastMessage()) {
+    <div class="toast" role="status" aria-live="polite">
+      <span class="toast-icon" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m5 12 4.5 4.5L19 7" />
+        </svg>
+      </span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+</div>

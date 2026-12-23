@@ -1,0 +1,56 @@
+:root {
+  --ink: #16213b;
+  --ink-soft: #33415c;
+  --muted: #68748c;
+  --line: #e4e8f1;
+  --surface: #ffffff;
+  --primary: #3157d5;
+  --primary-dark: #2545b0;
+  --primary-soft: #eef2ff;
+  --danger: #c24a3a;
+  --danger-soft: #fff4f2;
+  --radius-lg: 24px;
+  --shadow-card: 0 1px 2px rgba(22, 33, 59, 0.04), 0 18px 40px -28px rgba(22, 33, 59, 0.28);
+  --font-sans:
+    'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue',
+    Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(circle at 8% -10%, #dfe8ff 0, transparent 38%),
+    radial-gradient(circle at 95% 0%, #ffeadf 0, transparent 30%), #f4f6fb;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: #dbe4ff;
+  color: var(--ink);
+}

@@ -1,0 +1,132 @@
+<article class="student-card">
+  <header class="card-head">
+    <div class="avatar" [attr.data-tone]="student.uid % 4" aria-hidden="true">
+      {{ initials }}
+    </div>
+
+    <div class="identity">
+      <h3 class="student-name">{{ student.name }}</h3>
+      <span class="student-id">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" />
+        </svg>
+        {{ student.studentId }}
+      </span>
+    </div>
+  </header>
+
+  <dl class="details">
+    <div class="detail-row">
+      <dt class="detail-icon" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m3 7 9 6 9-6" />
+        </svg>
+      </dt>
+      <dd>
+        <span class="detail-label">Email address</span>
+        <a class="detail-value" [href]="'mailto:' + student.email">{{ student.email }}</a>
+      </dd>
+    </div>
+
+    <div class="detail-row">
+      <dt class="detail-icon" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
+        </svg>
+      </dt>
+      <dd>
+        <span class="detail-label">Course name</span>
+        <span class="detail-value">{{ student.course }}</span>
+      </dd>
+    </div>
+
+    <div class="detail-row">
+      <dt class="detail-icon" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"
+          />
+        </svg>
+      </dt>
+      <dd>
+        <span class="detail-label">Contact number</span>
+        <span class="detail-value">{{ student.contact }}</span>
+      </dd>
+    </div>
+  </dl>
+
+  <footer class="card-actions">
+    <button
+      type="button"
+      class="btn-action btn-edit"
+      (click)="edit.emit(student)"
+      [attr.aria-label]="'Update details for ' + student.name"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.9"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+      </svg>
+      Update
+    </button>
+    <button
+      type="button"
+      class="btn-action btn-remove"
+      (click)="remove.emit(student)"
+      [attr.aria-label]="'Remove ' + student.name"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.9"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path
+          d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"
+        />
+      </svg>
+      Remove
+    </button>
+  </footer>
+</article>
